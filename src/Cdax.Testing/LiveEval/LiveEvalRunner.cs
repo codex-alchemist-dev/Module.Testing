@@ -28,8 +28,10 @@ public sealed record LiveEvalCaseResult(string CaseId, bool Passed, int Attempts
 /// <summary>Per-case results for one task set against one target.</summary>
 public sealed record LiveEvalReport(string TaskSetId, string TargetId, IReadOnlyList<LiveEvalCaseResult> Cases)
 {
+    /// <summary>How many cases passed.</summary>
     public int PassedCount => Cases.Count(result => result.Passed);
 
+    /// <summary>True when every case passed.</summary>
     public bool AllPassed => Cases.All(result => result.Passed);
 }
 
@@ -37,6 +39,7 @@ public sealed record LiveEvalReport(string TaskSetId, string TargetId, IReadOnly
 public sealed class LiveEvalRefusedException(IReadOnlyList<CredentialFinding> findings)
     : Exception($"Live eval refused by the credential guard ({findings.Count} finding(s)): " + string.Join("; ", findings))
 {
+    /// <summary>The findings that stopped the run.</summary>
     public IReadOnlyList<CredentialFinding> Findings { get; } = findings;
 }
 
@@ -46,6 +49,12 @@ public sealed class LiveEvalRefusedException(IReadOnlyList<CredentialFinding> fi
 /// </summary>
 public sealed class LiveEvalRunner(ILiveEvalTarget target, LiveEvalOptions options)
 {
+    /// <summary>Runs every case in <paramref name="taskSet"/> against the target.</summary>
+    /// <param name="taskSet">The validated task set.</param>
+    /// <param name="environment">The environment the credential guard inspects before any call.</param>
+    /// <param name="cancellationToken">Cancels the run.</param>
+    /// <returns>Per-case results.</returns>
+    /// <exception cref="LiveEvalRefusedException">The credential guard found something.</exception>
     public async Task<LiveEvalReport> RunAsync(
         TaskSet taskSet,
         LiveEvalRunEnvironment environment,

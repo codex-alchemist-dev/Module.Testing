@@ -12,6 +12,8 @@ public sealed class DeterministicIds
     private readonly object _gate = new();
     private ulong _state;
 
+    /// <summary>Creates a generator whose sequence is fixed by <paramref name="seed"/>.</summary>
+    /// <param name="seed">The seed that fixes the sequence.</param>
     public DeterministicIds(TestSeed seed)
     {
         _state = seed.Value;

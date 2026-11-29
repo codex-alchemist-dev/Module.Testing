@@ -5,6 +5,7 @@ namespace Cdax.Testing.LiveEval;
 /// <summary>One validation problem, located by a JSON-style field path such as <c>cases[2].prompt</c>.</summary>
 public sealed record TaskSetIssue(string FieldPath, string Message)
 {
+    /// <summary>Formats the issue as <c>field: message</c>.</summary>
     public override string ToString() => $"{FieldPath}: {Message}";
 }
 
@@ -12,6 +13,7 @@ public sealed record TaskSetIssue(string FieldPath, string Message)
 public sealed class TaskSetValidationException(IReadOnlyList<TaskSetIssue> issues)
     : Exception($"Task set is invalid ({issues.Count} issue(s)): " + string.Join("; ", issues))
 {
+    /// <summary>Every validation issue found in the task set.</summary>
     public IReadOnlyList<TaskSetIssue> Issues { get; } = issues;
 }
 

@@ -25,6 +25,7 @@ public sealed record ReplayMismatch(int Index, ReplayMismatchReason Reason, stri
 /// <summary>The outcome of a comparison. <see cref="Mismatch"/> is null when the transcripts match.</summary>
 public sealed record ReplayComparison(ReplayMismatch? Mismatch)
 {
+    /// <summary>True when the two transcripts agree structurally.</summary>
     public bool Matches => Mismatch is null;
 }
 

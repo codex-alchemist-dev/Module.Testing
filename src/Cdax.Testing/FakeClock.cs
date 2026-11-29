@@ -15,12 +15,16 @@ public sealed class FakeClock : TimeProvider
     private TimeZoneInfo _localTimeZone;
     private long _nextTimerId;
 
+    /// <summary>Creates a clock at <paramref name="start"/>, or at <see cref="DefaultStart"/>.</summary>
+    /// <param name="start">The starting UTC instant. Defaults to <see cref="DefaultStart"/>.</param>
+    /// <param name="localTimeZone">The local time zone. Defaults to UTC.</param>
     public FakeClock(DateTimeOffset? start = null, TimeZoneInfo? localTimeZone = null)
     {
         _utcNow = start ?? DefaultStart;
         _localTimeZone = localTimeZone ?? TimeZoneInfo.Utc;
     }
 
+    /// <inheritdoc/>
     public override TimeZoneInfo LocalTimeZone
     {
         get
@@ -32,6 +36,7 @@ public sealed class FakeClock : TimeProvider
         }
     }
 
+    /// <inheritdoc/>
     public override DateTimeOffset GetUtcNow()
     {
         lock (_gate)
@@ -40,6 +45,12 @@ public sealed class FakeClock : TimeProvider
         }
     }
 
+    /// <summary>Creates a timer on this clock. It fires during <see cref="Advance"/> when its due time is reached.</summary>
+    /// <param name="callback">Invoked with <paramref name="state"/> when the timer fires.</param>
+    /// <param name="state">Passed to <paramref name="callback"/>; may be <c>null</c>.</param>
+    /// <param name="dueTime">Delay until the first firing, or <see cref="Timeout.InfiniteTimeSpan"/> for never.</param>
+    /// <param name="period">Interval between later firings, or <see cref="Timeout.InfiniteTimeSpan"/> for one shot.</param>
+    /// <returns>The timer. Dispose it to stop it.</returns>
     public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
     {
         ArgumentNullException.ThrowIfNull(callback);
@@ -105,6 +116,8 @@ public sealed class FakeClock : TimeProvider
         }
     }
 
+    /// <summary>Sets the time zone reported by <see cref="LocalTimeZone"/>. The UTC instant is unchanged.</summary>
+    /// <param name="localTimeZone">The time zone to report.</param>
     public void SetLocalTimeZone(TimeZoneInfo localTimeZone)
     {
         ArgumentNullException.ThrowIfNull(localTimeZone);
@@ -114,6 +127,7 @@ public sealed class FakeClock : TimeProvider
         }
     }
 
+    /// <summary>Describes the clock's current UTC instant and local time zone.</summary>
     public override string ToString() => $"FakeClock(utc={GetUtcNow():O}, local={LocalTimeZone.Id})";
 
     private void Register(FakeTimer timer)
