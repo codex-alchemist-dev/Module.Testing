@@ -7,6 +7,7 @@ namespace Cdax.Testing.LiveEval;
 /// </summary>
 public sealed record CredentialFinding(string FieldPath, string Rule)
 {
+    /// <summary>Formats the finding as <c>field: rule</c>. The matched value is never included.</summary>
     public override string ToString() => $"{FieldPath}: {Rule}";
 }
 
@@ -16,7 +17,9 @@ public sealed record CredentialFinding(string FieldPath, string Rule)
 /// </summary>
 public static partial class LiveEvalCredentialGuard
 {
+    /// <summary>Rule name for a task-set key that matches a credential prefix.</summary>
     public const string TaskSetRulePrefix = "task-set-key-prefix";
+    /// <summary>Rule name for an environment variable whose key sits under the repository tree.</summary>
     public const string EnvironmentRule = "environment-key-under-repo-tree";
 
     /// <summary>

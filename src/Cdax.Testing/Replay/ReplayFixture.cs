@@ -2,37 +2,44 @@ using System.Text.Json.Serialization;
 
 namespace Cdax.Testing.Replay;
 
-/// <summary>The kinds of record a transcript replay fixture may hold.</summary>
+/// <summary>The kinds of record a transcript replay fixture may hold. The names are generic on purpose.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<ReplayKind>))]
 public enum ReplayKind
 {
-    [JsonStringEnumMemberName("gc_message")]
-    GcMessage,
+    /// <summary>A message posted into a conversation. Its structural key is <c>speaker</c>.</summary>
+    [JsonStringEnumMemberName("message")]
+    Message,
 
+    /// <summary>A call to a tool. Its structural key is <c>tool</c>.</summary>
     [JsonStringEnumMemberName("tool_call")]
     ToolCall,
 
+    /// <summary>A request sent to a model. Its structural key is <c>model</c>.</summary>
     [JsonStringEnumMemberName("model_request")]
     ModelRequest,
 
+    /// <summary>A response from a model. Its structural key is <c>model</c>.</summary>
     [JsonStringEnumMemberName("model_response")]
     ModelResponse,
 
-    [JsonStringEnumMemberName("wake")]
-    Wake,
+    /// <summary>A trigger that started work. Its structural key is <c>actor</c>.</summary>
+    [JsonStringEnumMemberName("trigger")]
+    Trigger,
 }
 
 /// <summary>Per-kind rules: the wire name and the structural keys the comparator checks.</summary>
 public static class ReplayKinds
 {
     /// <summary>The name used in fixture files.</summary>
+    /// <param name="kind">The record kind.</param>
+    /// <returns>The lowercase wire name.</returns>
     public static string WireName(this ReplayKind kind) => kind switch
     {
-        ReplayKind.GcMessage => "gc_message",
+        ReplayKind.Message => "message",
         ReplayKind.ToolCall => "tool_call",
         ReplayKind.ModelRequest => "model_request",
         ReplayKind.ModelResponse => "model_response",
-        ReplayKind.Wake => "wake",
+        ReplayKind.Trigger => "trigger",
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
     };
 
@@ -40,13 +47,15 @@ public static class ReplayKinds
     /// The keys every record of this kind must carry in its <c>keys</c> object, and the only keys the comparator
     /// reads. Ids, timestamps and text are never structural.
     /// </summary>
+    /// <param name="kind">The record kind.</param>
+    /// <returns>The structural key names for the kind.</returns>
     public static IReadOnlyList<string> StructuralKeys(this ReplayKind kind) => kind switch
     {
-        ReplayKind.GcMessage => ["speaker"],
+        ReplayKind.Message => ["speaker"],
         ReplayKind.ToolCall => ["tool"],
         ReplayKind.ModelRequest => ["model"],
         ReplayKind.ModelResponse => ["model"],
-        ReplayKind.Wake => ["agent"],
+        ReplayKind.Trigger => ["actor"],
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
     };
 }

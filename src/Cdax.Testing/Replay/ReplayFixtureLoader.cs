@@ -18,6 +18,10 @@ public static class ReplayFixtureLoader
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
     };
 
+    /// <summary>Reads and validates a fixture file.</summary>
+    /// <param name="path">Path to a JSON fixture.</param>
+    /// <returns>The parsed fixture.</returns>
+    /// <exception cref="ReplayFixtureException">The file is missing, malformed, or not a valid fixture.</exception>
     public static ReplayFixture Load(string path)
     {
         ArgumentException.ThrowIfNullOrEmpty(path);

@@ -36,5 +36,6 @@ public readonly record struct TestSeed(ulong Value)
     /// <summary>The seed from the process environment, or a new random seed when none is pinned.</summary>
     public static TestSeed FromEnvironment() => Resolve(Environment.GetEnvironmentVariable(EnvironmentVariable));
 
+    /// <summary>The seed as an unsigned decimal, the form <see cref="EnvironmentVariable"/> accepts.</summary>
     public override string ToString() => Value.ToString(CultureInfo.InvariantCulture);
 }

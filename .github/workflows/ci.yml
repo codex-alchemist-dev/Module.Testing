@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    name: Build and test (${{ matrix.tfm }})
+    runs-on: ubuntu-latest
+    continue-on-error: ${{ matrix.advisory }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { sdk: "10.0.x", tfm: "net10.0", advisory: false }
+          - { sdk: "11.0.x", tfm: "net11.0", advisory: false }
+          - { sdk: "12.0.x", tfm: "net12.0", advisory: true, preview: true }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up .NET SDK
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: ${{ matrix.sdk }}
+          dotnet-quality: ${{ matrix.preview && 'preview' || 'ga' }}
+      - name: Build (Release)
+        run: dotnet build Cdax.Testing.slnx -c Release -p:TargetFramework=${{ matrix.tfm }}
+      - name: Test
+        run: dotnet test tests/Cdax.Testing.Tests/Cdax.Testing.Tests.csproj -c Release -f ${{ matrix.tfm }}
+
+  format:
+    name: dotnet format (net11.0)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "11.0.x"
+      - run: dotnet format Cdax.Testing.slnx --verify-no-changes
