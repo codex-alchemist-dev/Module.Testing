@@ -25,13 +25,18 @@ jobs:
         with:
           persist-credentials: false
       - name: Set up .NET SDK
+        id: setup
+        # On the advisory preview row, a missing preview SDK skips the remaining steps instead of failing the job.
+        continue-on-error: ${{ matrix.advisory }}
         uses: actions/setup-dotnet@v5
         with:
           dotnet-version: ${{ matrix.sdk }}
           dotnet-quality: ${{ matrix.preview && 'preview' || 'ga' }}
       - name: Build (Release)
+        if: ${{ !matrix.advisory || steps.setup.outcome == 'success' }}
         run: dotnet build Cdax.Testing.slnx -c Release -p:TargetFramework=${{ matrix.tfm }}
       - name: Test
+        if: ${{ !matrix.advisory || steps.setup.outcome == 'success' }}
         run: dotnet test tests/Cdax.Testing.Tests/Cdax.Testing.Tests.csproj -c Release -f ${{ matrix.tfm }}
 
   format:
