@@ -9,9 +9,34 @@ permissions:
   contents: read
 
 jobs:
+  probe-preview:
+    name: Probe for a .NET 12 preview SDK
+    runs-on: ubuntu-latest
+    outputs:
+      available: ${{ steps.probe.outputs.available }}
+    steps:
+      - name: Check whether a .NET 12 preview SDK can be installed
+        id: probe
+        continue-on-error: true
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "12.0.x"
+          dotnet-quality: "preview"
+      - name: Record the probe result
+        run: |
+          if [ "${{ steps.probe.outcome }}" = "success" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::.NET 12 preview SDK available; the advisory net12.0 job will run."
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::.NET 12 preview SDK not available on this runner; the advisory net12.0 job is skipped."
+          fi
+
   build-test:
     name: Build and test (${{ matrix.tfm }})
     runs-on: ubuntu-latest
+    needs: [probe-preview]
+    # The advisory net12.0 leg is skipped (with a notice from the probe) when no preview SDK installs.
     continue-on-error: ${{ matrix.advisory }}
     strategy:
       fail-fast: false
@@ -25,13 +50,16 @@ jobs:
         with:
           persist-credentials: false
       - name: Set up .NET SDK
+        if: ${{ !matrix.advisory || needs.probe-preview.outputs.available == 'true' }}
         uses: actions/setup-dotnet@v5
         with:
           dotnet-version: ${{ matrix.sdk }}
           dotnet-quality: ${{ matrix.preview && 'preview' || 'ga' }}
       - name: Build (Release)
+        if: ${{ !matrix.advisory || needs.probe-preview.outputs.available == 'true' }}
         run: dotnet build Cdax.Testing.slnx -c Release -p:TargetFramework=${{ matrix.tfm }}
       - name: Test
+        if: ${{ !matrix.advisory || needs.probe-preview.outputs.available == 'true' }}
         run: dotnet test tests/Cdax.Testing.Tests/Cdax.Testing.Tests.csproj -c Release -f ${{ matrix.tfm }}
 
   format:
