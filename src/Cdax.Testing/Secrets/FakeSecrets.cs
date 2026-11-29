@@ -14,7 +14,7 @@ public static class FakeSecrets
     private const string _zeros64 = _zeros32 + _zeros32;
 
     /// <summary>GitHub classic personal access token shape.</summary>
-    public const string GitHubPat = "gh" + "p_" + _body + _zeros16 + "00";
+    public const string GitHubPat = "gh" + "p_" + _body + _zeros16 + "0000";
 
     /// <summary>GitHub fine-grained personal access token shape.</summary>
     public const string GitHubFineGrainedPat = "github" + "_pat_" + _body + _zeros64;
