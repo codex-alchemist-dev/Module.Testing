@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Cdax.Testing</RootNamespace>
+    <Description>Shared test kit for .NET: deterministic seeds and ids, a controllable clock, replay fixtures and a live-eval harness. No third-party dependencies.</Description>
+    <PackageTags>testing;fakes;clock;determinism;replay</PackageTags>
+  </PropertyGroup>
+</Project>

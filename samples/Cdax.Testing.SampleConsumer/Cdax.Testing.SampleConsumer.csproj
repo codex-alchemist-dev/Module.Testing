@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Consumes only the public surface of the kit, as an unrelated project would. -->
+    <ProjectReference Include="..\..\src\Cdax.Testing\Cdax.Testing.csproj" />
+  </ItemGroup>
+</Project>
