@@ -8,12 +8,11 @@ for a particular stack (a database container, a UI headless harness) belong in t
 
 ## Targets
 
-- `net10.0`: current LTS. Required in CI.
-- `net11.0`: current stable. Required in CI.
+- `net11.0`: .NET 11, current stable. Required in CI.
 - `net12.0`: next preview. Advisory in CI (it runs when a preview SDK is available).
 
-Supported on the same terms as the owner's day-zero rule: the current LTS, the current stable release, and the current
-preview, so a preview becoming stable needs no porting work.
+Supported on the same terms as the owner's day-zero rule: the current stable release (.NET 11) and the current preview
+(.NET 12), so a preview becoming stable needs no porting work.
 
 ## Install
 
@@ -136,7 +135,7 @@ string such as `build`, `tests` or `must-flag`. Unknown properties are errors.
     dotnet test tests/Cdax.Testing.Tests/Cdax.Testing.Tests.csproj -c Release
     dotnet format Cdax.Testing.slnx --verify-no-changes
 
-Requires the .NET 11 SDK for the build (see `global.json`); the net10.0 target builds with it too.
+Requires the .NET 11 SDK for the build (see `global.json`).
 
 ## Stability
 
