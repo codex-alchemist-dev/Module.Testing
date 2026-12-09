@@ -1,9 +1,11 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Cdax.Testing/Cdax.Testing.csproj" />
+    <Project Path="src/Cdax.Testing.ModuleContracts/Cdax.Testing.ModuleContracts.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Cdax.Testing.Tests/Cdax.Testing.Tests.csproj" />
+    <Project Path="tests/Cdax.Testing.ModuleContracts.Tests/Cdax.Testing.ModuleContracts.Tests.csproj" />
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/Cdax.Testing.SampleConsumer/Cdax.Testing.SampleConsumer.csproj" />

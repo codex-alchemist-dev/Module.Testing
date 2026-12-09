@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net11.0</TargetFrameworks>
+    <TargetFrameworks Condition="'$(IncludeNet12)' == 'true'">net11.0;net12.0</TargetFrameworks>
+    <RootNamespace>Cdax.Testing.ModuleContracts</RootNamespace>
+    <Description>Module API contract kit: API surface snapshots with SemVer gates, compatibility shims, a compatibility matrix and base contract tests every module can inherit (doc 49 section 8, doc 42 section 11).</Description>
+    <PackageTags>testing;api;semver;contracts;compatibility</PackageTags>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3.extensibility.core" />
+    <PackageReference Include="xunit.v3.assert" />
+  </ItemGroup>
+</Project>
