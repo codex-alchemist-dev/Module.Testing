@@ -4,7 +4,7 @@ namespace Cdax.Testing.ModuleContracts.Tests;
 
 public sealed class ShimRegistryTests
 {
-    private static readonly ApiSnapshot V2 = new(
+    private static readonly ApiSnapshot _v2 = new(
         new ModuleApiVersion(2, 0, 0),
         [new ApiMember("M:A.NewName")]);
 
@@ -38,7 +38,7 @@ public sealed class ShimRegistryTests
     [Fact]
     public void ValidatePassesWhenReplacementExistsAndShimIsLive()
     {
-        Assert.Empty(Registry().Validate(V2));
+        Assert.Empty(Registry().Validate(_v2));
     }
 
     [Fact]
@@ -47,7 +47,7 @@ public sealed class ShimRegistryTests
         var registry = new ShimRegistry();
         registry.Register(new ShimEntry("M:A.OldName", "M:A.Missing", ProvidedInMajor: 2, RemovedInMajor: 3));
 
-        var problems = registry.Validate(V2);
+        var problems = registry.Validate(_v2);
 
         Assert.Contains(problems, p => p.Contains("M:A.Missing", StringComparison.Ordinal));
     }
@@ -58,7 +58,7 @@ public sealed class ShimRegistryTests
         var registry = new ShimRegistry();
         registry.Register(new ShimEntry("M:A.OldName", "M:A.NewName", ProvidedInMajor: 1, RemovedInMajor: 2));
 
-        var problems = registry.Validate(V2);
+        var problems = registry.Validate(_v2);
 
         Assert.Contains(problems, p => p.Contains("should have been removed", StringComparison.Ordinal));
     }

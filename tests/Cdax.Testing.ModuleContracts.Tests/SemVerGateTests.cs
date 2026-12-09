@@ -7,12 +7,12 @@ public sealed class SemVerGateTests
     private static ApiSnapshot Snap(string version, params ApiMember[] members) =>
         new(ModuleApiVersion.Parse(version), members);
 
-    private static readonly ApiMember Kept = new("T:A.Kept");
+    private static readonly ApiMember _kept = new("T:A._kept");
 
     [Fact]
     public void IdenticalSurfaceWithPatchBumpPasses()
     {
-        var problems = SemVerGate.Check(Snap("1.0.0", Kept), Snap("1.0.1", Kept));
+        var problems = SemVerGate.Check(Snap("1.0.0", _kept), Snap("1.0.1", _kept));
 
         Assert.Empty(problems);
     }
@@ -20,8 +20,8 @@ public sealed class SemVerGateTests
     [Fact]
     public void BreakingRemovalWithoutMajorBumpFails()
     {
-        var previous = Snap("1.0.0", Kept, new ApiMember("M:A.Gone", Deprecated: true));
-        var current = Snap("1.1.0", Kept);
+        var previous = Snap("1.0.0", _kept, new ApiMember("M:A.Gone", Deprecated: true));
+        var current = Snap("1.1.0", _kept);
 
         var problems = SemVerGate.Check(previous, current);
 
@@ -31,8 +31,8 @@ public sealed class SemVerGateTests
     [Fact]
     public void BreakingRemovalWithMajorBumpPassesWhenDeprecatedFirst()
     {
-        var previous = Snap("1.4.0", Kept, new ApiMember("M:A.Gone", Deprecated: true));
-        var current = Snap("2.0.0", Kept);
+        var previous = Snap("1.4.0", _kept, new ApiMember("M:A.Gone", Deprecated: true));
+        var current = Snap("2.0.0", _kept);
 
         Assert.Empty(SemVerGate.Check(previous, current));
     }
@@ -40,8 +40,8 @@ public sealed class SemVerGateTests
     [Fact]
     public void RemovalWithoutPriorDeprecationFailsEvenWithMajorBump()
     {
-        var previous = Snap("1.4.0", Kept, new ApiMember("M:A.Gone"));
-        var current = Snap("2.0.0", Kept);
+        var previous = Snap("1.4.0", _kept, new ApiMember("M:A.Gone"));
+        var current = Snap("2.0.0", _kept);
 
         var problems = SemVerGate.Check(previous, current);
 
@@ -51,7 +51,7 @@ public sealed class SemVerGateTests
     [Fact]
     public void AdditionUnderAPatchBumpFails()
     {
-        var problems = SemVerGate.Check(Snap("1.0.0", Kept), Snap("1.0.1", Kept, new ApiMember("T:A.New")));
+        var problems = SemVerGate.Check(Snap("1.0.0", _kept), Snap("1.0.1", _kept, new ApiMember("T:A.New")));
 
         Assert.Contains(problems, p => p.Contains("at least a minor bump", StringComparison.Ordinal));
     }
@@ -59,7 +59,7 @@ public sealed class SemVerGateTests
     [Fact]
     public void AdditionUnderAMinorBumpPasses()
     {
-        var problems = SemVerGate.Check(Snap("1.0.0", Kept), Snap("1.1.0", Kept, new ApiMember("T:A.New")));
+        var problems = SemVerGate.Check(Snap("1.0.0", _kept), Snap("1.1.0", _kept, new ApiMember("T:A.New")));
 
         Assert.Empty(problems);
     }
@@ -67,7 +67,7 @@ public sealed class SemVerGateTests
     [Fact]
     public void ChangedSurfaceWithUnchangedVersionFails()
     {
-        var problems = SemVerGate.Check(Snap("1.0.0", Kept), Snap("1.0.0", Kept, new ApiMember("T:A.New")));
+        var problems = SemVerGate.Check(Snap("1.0.0", _kept), Snap("1.0.0", _kept, new ApiMember("T:A.New")));
 
         Assert.Contains(problems, p => p.Contains("stayed at", StringComparison.Ordinal));
     }
@@ -75,7 +75,7 @@ public sealed class SemVerGateTests
     [Fact]
     public void VersionGoingBackwardsFails()
     {
-        var problems = SemVerGate.Check(Snap("1.2.0", Kept), Snap("1.1.0", Kept));
+        var problems = SemVerGate.Check(Snap("1.2.0", _kept), Snap("1.1.0", _kept));
 
         Assert.Contains(problems, p => p.Contains("went backwards", StringComparison.Ordinal));
     }
@@ -83,7 +83,7 @@ public sealed class SemVerGateTests
     [Fact]
     public void DiffReportsNewlyDeprecatedMembers()
     {
-        var diff = ApiDiff.Compare(Snap("1.0.0", Kept), Snap("1.1.0", new ApiMember("T:A.Kept", Deprecated: true)));
+        var diff = ApiDiff.Compare(Snap("1.0.0", _kept), Snap("1.1.0", new ApiMember("T:A._kept", Deprecated: true)));
 
         Assert.Single(diff.NewlyDeprecated);
         Assert.Empty(diff.Removed);
