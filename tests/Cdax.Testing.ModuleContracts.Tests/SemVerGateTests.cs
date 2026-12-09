@@ -7,7 +7,7 @@ public sealed class SemVerGateTests
     private static ApiSnapshot Snap(string version, params ApiMember[] members) =>
         new(ModuleApiVersion.Parse(version), members);
 
-    private static readonly ApiMember _kept = new("T:A._kept");
+    private static readonly ApiMember _kept = new("T:A.Kept");
 
     [Fact]
     public void IdenticalSurfaceWithPatchBumpPasses()
@@ -83,7 +83,7 @@ public sealed class SemVerGateTests
     [Fact]
     public void DiffReportsNewlyDeprecatedMembers()
     {
-        var diff = ApiDiff.Compare(Snap("1.0.0", _kept), Snap("1.1.0", new ApiMember("T:A._kept", Deprecated: true)));
+        var diff = ApiDiff.Compare(Snap("1.0.0", _kept), Snap("1.1.0", new ApiMember("T:A.Kept", Deprecated: true)));
 
         Assert.Single(diff.NewlyDeprecated);
         Assert.Empty(diff.Removed);
